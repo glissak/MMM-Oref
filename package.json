@@ -1,0 +1,21 @@
+{
+    "name": "MMM-Oref",
+    "version": "1.0.0",
+    "description": "Oref Alerts for MagicMirror2",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/glissak/MMM-Oref.git"
+    },
+    "keywords": [
+        "MagicMirror",
+        "Oref",
+        "IDF",
+        "Alerts"
+    ],
+    "author": "glissak",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/glissak/MMM-Oref/issues"
+    },
+    "homepage": "https://github.com/glissak/MMM-Oref#readme"
+}
