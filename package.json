@@ -12,6 +12,9 @@
         "IDF",
         "Alerts"
     ],
+    "scripts": {
+        "test": "node test.js"
+    },
     "author": "glissak",
     "license": "MIT",
     "bugs": {

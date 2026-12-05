@@ -8,7 +8,8 @@
 Module.register("MMM-Oref", {
 	// Default module config.
 	defaults: {
-		url: "https://www.oref.org.il/WarningMessages/History/AlertsHistory.json",
+		url: "https://www.oref.org.il/warningMessages/alert/History/AlertsHistory.json",
+		hours: 3, // how far back alerts are shown
 		maxAlerts: 20,
 		highlight: [],
 		initialLoadDelay: 0,
@@ -51,7 +52,7 @@ Module.register("MMM-Oref", {
 		var self = this;
 		var HTML = '<table class="oref">';
 		var nowDate = new Date();
-		var last5Hours = new Date(nowDate.getTime() - (5 * 60 * 60 * 1000));
+		var oldest = new Date(nowDate.getTime() - (this.config.hours * 60 * 60 * 1000));
 		var last15Minutes = new Date(nowDate.getTime() - (15 * 60 * 1000));
 		var highlight = function (place) {
 			return self.config.highlight.includes(place) ? '<span style="color:bisque; font-weight:bold;">' + place + '</span>' : place;
@@ -60,9 +61,9 @@ Module.register("MMM-Oref", {
 
 		this.rowsShown = 0;
 
-		// The first maxAlerts alerts, when they are from the last 5 hours
+		// The first maxAlerts alerts, when they are from the last config.hours hours
 		for (; i < this.Alerts.length && i < this.config.maxAlerts; i++)
-			if (new Date(this.Alerts[i].alertDate) >= last5Hours)
+			if (new Date(this.Alerts[i].alertDate) >= oldest)
 				HTML += this.alertRow(i, this.Alerts[i].data.map(highlight), nowDate);
 
 		// Up to 20 more, when they are from the last 15 minutes
@@ -78,15 +79,20 @@ Module.register("MMM-Oref", {
 		this.rowsShown++;
 
 		return '<tr>'
-			+ '<td class="symbol align-right"><span class="fa fa-' + ((this.Alerts[i].title.length == 18) ? "plane" : "rocket") + '"></span></td>'
+			+ '<td class="symbol align-right"><span class="fa fa-' + (this.isAircraft(this.Alerts[i]) ? "plane" : "rocket") + '"></span></td>'
 			+ '<td>(' + (i + 1) + ')</td><td><div>'
 			+ places.join("</div>, <div>")
 			+ '</div></td><td><nowrap>'
-			+ this.Alerts[i].alertDate.split(" ")[1]
+			+ this.Alerts[i].alertDate.split(/[ T]/)[1]
 			+ " <span>("
 			+ this.dateDiff(new Date(this.Alerts[i].alertDate), nowDate)
 			+ ")</span>"
 			+ '</nowrap></td></tr>';
+	},
+
+	// Category 2 is a hostile aircraft; a source with no category is told apart by that title (18 letters)
+	isAircraft: function (alert) {
+		return alert.category === undefined ? alert.title.length == 18 : alert.category == 2;
 	},
 
 	updateData: function () {
@@ -118,18 +124,12 @@ Module.register("MMM-Oref", {
 		}
 
 		// Same answer as last time: nothing to redraw
-		if (payload.body === this.lastBody)
+		var body = JSON.stringify(payload.alerts);
+		if (body === this.lastBody)
 			return;
 
-		try {
-			this.Alerts = JSON.parse(payload.body);
-		}
-		catch (err) {
-			Log.error(this.name + ": bad data from '" + this.config.url + "'; message: " + err.message);
-			return;
-		}
-
-		this.lastBody = payload.body;
+		this.Alerts = payload.alerts;
+		this.lastBody = body;
 		this.loaded = true;
 		this.updateDom(0);
 	},
