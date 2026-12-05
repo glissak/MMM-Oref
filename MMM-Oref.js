@@ -45,8 +45,8 @@ Module.register("MMM-Oref", {
 			return wrapper;
 		}
 
-		wrapper.style.fontSize = "11px";
-		wrapper.style.lineHeight = "12px";
+		wrapper.style.fontSize = "16px";
+		wrapper.style.lineHeight = "19px";
 		wrapper.style.direction = "rtl";
 
 		var self = this;
